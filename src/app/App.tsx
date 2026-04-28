@@ -1,6 +1,7 @@
 import React from 'react';
 import { IonApp } from '@ionic/react';
 import Routes from './routes';
+import { useAuthListener } from '../hooks/useAuthListener';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -21,10 +22,14 @@ import '@ionic/react/css/display.css';
 /* Ionic theme variables */
 import '../theme/variables.css';
 
-const App: React.FC = () => (
-  <IonApp>
-    <Routes />
-  </IonApp>
-);
+const App: React.FC = () => {
+  useAuthListener();
+
+  return (
+    <IonApp>
+      <Routes />
+    </IonApp>
+  );
+};
 
 export default App;
