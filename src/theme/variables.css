@@ -1,5 +1,6 @@
 /* Ionic Variables for Minimalist Luxe theme */
 :root {
+  /* Primary -- Rosemary Gold */
   --ion-color-primary: #755848;
   --ion-color-primary-rgb: 117, 88, 72;
   --ion-color-primary-contrast: #ffffff;
@@ -7,6 +8,7 @@
   --ion-color-primary-shade: #654c3e;
   --ion-color-primary-tint: #836959;
 
+  /* Secondary -- Deep Magenta */
   --ion-color-secondary: #a2375e;
   --ion-color-secondary-rgb: 162, 55, 94;
   --ion-color-secondary-contrast: #ffffff;
@@ -14,14 +16,78 @@
   --ion-color-secondary-shade: #8e2f53;
   --ion-color-secondary-tint: #ab4b6e;
 
+  /* Tertiary -- Warm Neutral */
+  --ion-color-tertiary: #5e5e5c;
+  --ion-color-tertiary-rgb: 94, 94, 92;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #535351;
+  --ion-color-tertiary-tint: #6e6e6c;
+
+  /* Success */
+  --ion-color-success: #2d6a4f;
+  --ion-color-success-rgb: 45, 106, 79;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #285d46;
+  --ion-color-success-tint: #427960;
+
+  /* Warning */
+  --ion-color-warning: #b5841a;
+  --ion-color-warning-rgb: 181, 132, 26;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #9e7417;
+  --ion-color-warning-tint: #bc9031;
+
+  /* Danger -- Error Red */
+  --ion-color-danger: #ba1a1a;
+  --ion-color-danger-rgb: 186, 26, 26;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a31717;
+  --ion-color-danger-tint: #c13131;
+
+  /* Light */
+  --ion-color-light: #f5ece7;
+  --ion-color-light-rgb: 245, 236, 231;
+  --ion-color-light-contrast: #1e1b18;
+  --ion-color-light-contrast-rgb: 30, 27, 24;
+  --ion-color-light-shade: #d8d0cc;
+  --ion-color-light-tint: #f6eee9;
+
+  /* Medium */
+  --ion-color-medium: #82746e;
+  --ion-color-medium-rgb: 130, 116, 110;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #726561;
+  --ion-color-medium-tint: #8e827c;
+
+  /* Dark */
+  --ion-color-dark: #34302c;
+  --ion-color-dark-rgb: 52, 48, 44;
+  --ion-color-dark-contrast: #f8efea;
+  --ion-color-dark-contrast-rgb: 248, 239, 234;
+  --ion-color-dark-shade: #2e2a27;
+  --ion-color-dark-tint: #484541;
+
+  /* Background -- Soft Alabaster */
   --ion-background-color: #fff8f5;
   --ion-background-color-rgb: 255, 248, 245;
 
+  /* Text -- Warm Charcoal */
   --ion-text-color: #1e1b18;
   --ion-text-color-rgb: 30, 27, 24;
 
+  /* Toolbar */
   --ion-toolbar-background: rgba(255, 248, 245, 0.85);
+  --ion-toolbar-color: #1e1b18;
   --ion-toolbar-border-color: #d3c3bc;
 
+  /* Item */
+  --ion-item-background: #fff8f5;
+
+  /* Font */
   --ion-font-family: 'Manrope', system-ui, sans-serif;
 }
