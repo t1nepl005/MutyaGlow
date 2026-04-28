@@ -1,0 +1,27 @@
+/* Ionic Variables for Minimalist Luxe theme */
+:root {
+  --ion-color-primary: #755848;
+  --ion-color-primary-rgb: 117, 88, 72;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #654c3e;
+  --ion-color-primary-tint: #836959;
+
+  --ion-color-secondary: #a2375e;
+  --ion-color-secondary-rgb: 162, 55, 94;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #8e2f53;
+  --ion-color-secondary-tint: #ab4b6e;
+
+  --ion-background-color: #fff8f5;
+  --ion-background-color-rgb: 255, 248, 245;
+
+  --ion-text-color: #1e1b18;
+  --ion-text-color-rgb: 30, 27, 24;
+
+  --ion-toolbar-background: rgba(255, 248, 245, 0.85);
+  --ion-toolbar-border-color: #d3c3bc;
+
+  --ion-font-family: 'Manrope', system-ui, sans-serif;
+}

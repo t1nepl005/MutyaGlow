@@ -1,0 +1,35 @@
+import React from 'react';
+import { IonApp, IonContent, IonPage } from '@ionic/react';
+
+/* Core CSS required for Ionic components to work properly */
+import '@ionic/react/css/core.css';
+
+/* Basic CSS for apps built with Ionic */
+import '@ionic/react/css/normalize.css';
+import '@ionic/react/css/structure.css';
+import '@ionic/react/css/typography.css';
+
+/* Optional CSS utils that can be commented out */
+import '@ionic/react/css/padding.css';
+import '@ionic/react/css/float-elements.css';
+import '@ionic/react/css/text-alignment.css';
+import '@ionic/react/css/text-transformation.css';
+import '@ionic/react/css/flex-utils.css';
+import '@ionic/react/css/display.css';
+
+/* Ionic theme variables */
+import '../theme/variables.css';
+
+const App: React.FC = () => (
+  <IonApp>
+    <IonPage>
+      <IonContent>
+        <div className="flex items-center justify-center h-full">
+          <h1 className="text-2xl font-serif text-primary">MutyaGlow</h1>
+        </div>
+      </IonContent>
+    </IonPage>
+  </IonApp>
+);
+
+export default App;
