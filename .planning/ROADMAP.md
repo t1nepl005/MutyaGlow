@@ -32,12 +32,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User stays logged in across browser sessions (refresh, new tab)
   4. Unauthenticated users are redirected to login when visiting protected routes
   5. All 7 categories and ~30 products are visible in the database after seed runs
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: Project scaffolding, Ionic + React + Express + Supabase setup, React Router v5 pinned
-- [ ] 01-02: Supabase Auth integration (signup, login, logout, session persistence, protected routes, admin flag)
-- [ ] 01-03: Database schema, profiles table, seed script with 7 categories and ~30 products
+- [ ] 01-01-PLAN — Project scaffolding: Ionic + React + Express + Capacitor setup, React Router v5 pinned, Tailwind CSS with Minimalist Luxe tokens, app shell with routing and services
+- [ ] 01-02-PLAN — Supabase Auth integration: signup, login, logout, session persistence, protected routes, admin flag, profile edit
+- [ ] 01-03-PLAN — Database schema & seed: all 11 tables with RLS, profiles auto-creation trigger, idempotent seed with 7 categories and ~30 products
 
 ### Phase 2: Product Catalog & Favorites
 **Goal**: Users can browse, search, filter, and favorite products from a curated beauty catalog
@@ -151,7 +151,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Auth & Foundation | 0/3 | Not started | - |
+| 1. Auth & Foundation | 0/3 | Planning complete | - |
 | 2. Product Catalog & Favorites | 0/3 | Not started | - |
 | 3. Cart & Checkout (COD) | 0/2 | Not started | - |
 | 4. Xendit Payments | 0/2 | Not started | - |
