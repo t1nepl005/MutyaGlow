@@ -1,5 +1,6 @@
 import React from 'react';
-import { IonApp, IonContent, IonPage } from '@ionic/react';
+import { IonApp } from '@ionic/react';
+import Routes from './routes';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -22,13 +23,7 @@ import '../theme/variables.css';
 
 const App: React.FC = () => (
   <IonApp>
-    <IonPage>
-      <IonContent>
-        <div className="flex items-center justify-center h-full">
-          <h1 className="text-2xl font-serif text-primary">MutyaGlow</h1>
-        </div>
-      </IonContent>
-    </IonPage>
+    <Routes />
   </IonApp>
 );
 
