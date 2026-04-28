@@ -12,7 +12,7 @@ MutyaGlow ships in 7 phases: starting with auth and database foundation, buildin
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Auth & Foundation** - Supabase Auth, profile, DB schema, seed data
+- [x] **Phase 1: Auth & Foundation** - Supabase Auth, profile, DB schema, seed data
 - [ ] **Phase 2: Product Catalog & Favorites** - Browsable catalog, category filtering, search, favorites with counts
 - [ ] **Phase 3: Cart & Checkout (COD)** - Cart management, checkout with address selection, COD payment
 - [ ] **Phase 4: Xendit Payments** - E-wallet payment integration, webhook confirmation, signature verification
@@ -36,7 +36,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [x] 01-01-PLAN — Project scaffolding: Ionic + React + Express + Capacitor setup, React Router v5 pinned, Tailwind CSS with Minimalist Luxe tokens, app shell with routing and services
-- [ ] 01-02-PLAN — Supabase Auth integration: signup, login, logout, session persistence, protected routes, admin flag, profile edit
+- [x] 01-02-PLAN — Supabase Auth integration: signup, login, logout, session persistence, protected routes, admin flag, profile edit
 - [x] 01-03-PLAN — Database schema & seed: all 11 tables with RLS, profiles auto-creation trigger, idempotent seed with 7 categories and ~30 products
 
 ### Phase 2: Product Catalog & Favorites
@@ -151,7 +151,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Auth & Foundation | 2/3 | Wave 1 complete | - |
+| 1. Auth & Foundation | 3/3 | Complete | 2026-04-29 |
 | 2. Product Catalog & Favorites | 0/3 | Not started | - |
 | 3. Cart & Checkout (COD) | 0/2 | Not started | - |
 | 4. Xendit Payments | 0/2 | Not started | - |
