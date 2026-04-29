@@ -13,8 +13,8 @@ MutyaGlow ships in 7 phases: starting with auth and database foundation, buildin
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Auth & Foundation** - Supabase Auth, profile, DB schema, seed data
-- [ ] **Phase 2: Product Catalog & Favorites** - Browsable catalog, category filtering, search, favorites with counts
-- [ ] **Phase 3: Cart & Checkout (COD)** - Cart management, checkout with address selection, COD payment
+- [x] **Phase 2: Product Catalog & Favorites** - Browsable catalog, category filtering, search, favorites with counts
+- [x] **Phase 3: Cart & Checkout (COD)** - Cart management, checkout with address selection, COD payment
 - [ ] **Phase 4: Xendit Payments** - E-wallet payment integration, webhook confirmation, signature verification
 - [ ] **Phase 5: Wishlists, Sharing & Account** - Named wishlists, shareable links, address book, order history
 - [ ] **Phase 6: Admin Panel** - Product CRUD, image upload, order management, seed trigger
@@ -54,9 +54,10 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 02-01: Product catalog pages (browse by category, search, product card component, dynamic API fetch)
-- [ ] 02-02: Favorites feature (heart toggle, aggregate count, favorites list, server-side persistence)
-- [ ] 02-03: UI system (Minimalist Luxe theme, responsive layout, bottom nav, design token variables)
+- [x] 02-01: UI Foundation & Utilities (design tokens, responsive layout, bottom nav, AppHeader, utility functions)
+- [x] 02-02: Backend Routes & State Stores (product API, favorites API, Zustand stores, realtime hook, favorites migration)
+- [x] 02-03: Product Catalog Frontend (ProductCard with Add-to-Cart, HomeTab, CategoryFilter, SearchBar, CategoriesPage, ProductDetailPage)
+- [x] 02-04: Favorites Frontend + UI Polish (heart toggle, WishlistPage, UI consistency verification)
 
 ### Phase 3: Cart & Checkout (COD)
 **Goal**: Users can add products to cart, manage quantities, and complete a Cash on Delivery order
@@ -73,8 +74,9 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 03-01: Cart feature (add/update/remove items, subtotal, localStorage persistence, stock validation)
-- [ ] 03-02: Checkout flow (address selection, delivery service, order summary, COD placement, confirmation)
+- [x] 03-01: Backend Checkout + Migrations (Postgres RPC, delivery services seed, Express checkout/address/order routes)
+- [x] 03-02: Cart Frontend (Zustand cart store, CartPage, quantity controls, cart badge on TabsLayout)
+- [x] 03-03: Checkout Flow & COD (address selection, delivery service, order summary, Place Order button, confirmation page)
 
 ### Phase 4: Xendit Payments
 **Goal**: Users can pay with Filipino e-wallets (GCash, Maya, GrabPay, ShopeePay) via Xendit
@@ -85,16 +87,16 @@ Plans:
   2. Checkout creates a Xendit Payment Request and redirects user to the Xendit payment page
   3. After payment, Xendit webhook confirms payment and updates the order status to paid
   4. Webhook verifies Xendit callback signature to reject unauthenticated payment confirmations
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 04-01: Xendit integration (Payment Request API, e-wallet selection, redirect flow)
-- [ ] 04-02: Webhook handler (signature verification, order status update, payment record)
+- [ ] 04-01-PLAN: Xendit service, checkout integration & redirect flow (xendit-node SDK, PaymentMethodPicker, PaymentReturnPage, place_order_ewallet RPC)
+- [ ] 04-02-PLAN: Webhook handler, order status updates & confirmation page (x-callback-token verification, order status transitions, OrderConfirmationPage e-wallet states)
 
 ### Phase 5: Wishlists, Sharing & Account
 **Goal**: Users can create and share wishlists, manage delivery addresses, and view order history
 **Depends on**: Phase 3
-**Requirements**: WISH-01, WISH-02, WISH-03, WISH-04, WISH-05, WISH-06, PROF-02, PROF-03, PROF-04, ADDR-01, ADDR-02, ADDR-03, ADDR-04
+**Requirements**: WISH-01, WISH-02, WISH-03, WISH-04, WISH-05, WISH-06, PROF-01, PROF-02, PROF-03, PROF-04, ADDR-01, ADDR-02, ADDR-03, ADDR-04
 **Success Criteria** (what must be TRUE):
   1. User can create named wishlists, add/remove products, rename, and delete them
   2. User can share a wishlist via public link and anyone with the link can view it without logging in
@@ -102,13 +104,13 @@ Plans:
   4. User can add, edit, delete, and set default delivery addresses
   5. User can view order history with status tracking and see order details (items, totals, address, payment)
   6. User can upload an avatar image via camera or file picker
-**Plans**: TBD
+**Plans**: 3 plans in 1 wave
 **UI hint**: yes
 
 Plans:
-- [ ] 05-01: Wishlists (create, manage items, rename, delete, share via public link, recipient actions)
-- [ ] 05-02: Address book (add, edit, delete, set default, PH-format addresses)
-- [ ] 05-03: Account pages (order history, order details, avatar upload)
+- [ ] 05-01: Wishlists (CRUD wishlists, items, public share_token, BOLA protection, action sheet, Zustand store, 8 API routes)
+- [ ] 05-02: Address book (extract from checkout, full CRUD, PH validation, default logic, shared Zustand store, AddressBookPage)
+- [ ] 05-03: Account pages (avatar upload via Capacitor Camera + Supabase Storage, order history/details, status timeline, account hub restructure)
 
 ### Phase 6: Admin Panel
 **Goal**: Admin users can manage products and orders through a dedicated admin interface
@@ -121,12 +123,12 @@ Plans:
   4. Admin can view all orders with status filter and update order status through the pipeline
   5. Admin can view payment details (method, Xendit invoice ID, status) per order
   6. Admin can trigger product seed to populate all 30 products
-**Plans**: TBD
+**Plans**: 2 plans
 **UI hint**: yes
 
 Plans:
-- [ ] 06-01: Admin product management (CRUD, image upload via Cloudinary, seed trigger)
-- [ ] 06-02: Admin order management (order list with status filter, status updates, payment details)
+- [ ] 06-01-PLAN: Admin product management (CRUD, image upload via Cloudinary, seed trigger)
+- [ ] 06-02-PLAN: Admin order management (order list with status filter, status updates, payment details)
 
 ### Phase 7: Native Features & Polish
 **Goal**: App integrates Capacitor native features and provides tactile feedback for cart actions
@@ -152,8 +154,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Auth & Foundation | 3/3 | Complete | 2026-04-29 |
-| 2. Product Catalog & Favorites | 0/3 | Not started | - |
-| 3. Cart & Checkout (COD) | 0/2 | Not started | - |
+| 2. Product Catalog & Favorites | 4/4 | Complete | 2026-04-29 |
+| 3. Cart & Checkout (COD) | 3/3 | Complete | 2026-04-29 |
 | 4. Xendit Payments | 0/2 | Not started | - |
 | 5. Wishlists, Sharing & Account | 0/3 | Not started | - |
 | 6. Admin Panel | 0/2 | Not started | - |

@@ -16,4 +16,6 @@ export default defineConfig({
       },
     },
   },
+  // Ensure consistent port to avoid Capacitor/mobile issues
+  // port defaults to 5173
 });

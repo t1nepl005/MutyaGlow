@@ -49,7 +49,7 @@ export interface Order {
   subtotal: number;
   delivery_fee: number;
   total_amount: number;
-  status: string;
+  status: 'awaiting_payment' | 'pending' | 'confirmed' | 'payment_failed' | 'shipped' | 'delivered';
   delivery_address_id: string | null;
   payment_method: string;
   payment_id: string | null;
@@ -77,6 +77,7 @@ export interface Wishlist {
   name: string;
   share_token: string;
   is_public: boolean;
+  item_count?: number;
   created_at: string;
   updated_at: string;
 }

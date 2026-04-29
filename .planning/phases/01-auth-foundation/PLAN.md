@@ -421,6 +421,7 @@ No unplanned items found.
          initialized: false,
 
          initialize: async () => {
+           if (get().initialized) return;
            // Get current session
            const { data: { session } } = await supabase.auth.getSession();
            if (session) {
@@ -570,7 +571,7 @@ No unplanned items found.
        <Route
          {...rest}
          render={(props) => {
-           if (loading) return null; // or a loading spinner
+           if (loading) return <div className="flex h-full items-center justify-center"><IonSpinner name="crescent" /></div>;
            if (!user) return <Redirect to="/login" />;
            return <Component {...props} />;
          }}
@@ -780,8 +781,8 @@ No unplanned items found.
    CREATE OR REPLACE FUNCTION public.handle_new_user()
    RETURNS TRIGGER AS $$
    BEGIN
-     INSERT INTO public.profiles (id, display_name, email)
-     VALUES (NEW.id, COALESCE(NEW.raw_user_meta_data->>'display_name', ''), NEW.email);
+     INSERT INTO public.profiles (id, display_name)
+     VALUES (NEW.id, COALESCE(NEW.raw_user_meta_data->>'display_name', ''));
      RETURN NEW;
    END;
    $$ LANGUAGE plpgsql SECURITY DEFINER;
@@ -835,6 +836,7 @@ No unplanned items found.
 
    CREATE INDEX idx_products_category_slug ON products(category_slug);
    CREATE INDEX idx_products_available ON products(available);
+   CREATE UNIQUE INDEX idx_products_name ON products(name);
    ```
 
 5. **Delivery services table**:
@@ -880,9 +882,9 @@ No unplanned items found.
      delivery_fee INTEGER NOT NULL DEFAULT 0,
      total_amount INTEGER NOT NULL DEFAULT 0,
      status TEXT DEFAULT 'pending' NOT NULL,
-     delivery_address_id UUID REFERENCES addresses(id),
+     delivery_address_id UUID REFERENCES addresses(id),  -- NULLABLE: address may be added later
      payment_method TEXT DEFAULT 'cod' NOT NULL,
-     payment_id UUID REFERENCES payments(id),
+     payment_id UUID,  -- Set after payment confirmed; FK added via ALTER TABLE after both tables exist
      created_at TIMESTAMPTZ DEFAULT now() NOT NULL
    );
 
@@ -974,7 +976,13 @@ No unplanned items found.
     CREATE INDEX idx_payments_xendit ON payments(xendit_external_id);
     ```
 
-13. **RLS policies**:
+13. **Add deferred FK from orders to payments** (resolves circular dependency — both tables must exist first):
+    ```sql
+    ALTER TABLE orders ADD CONSTRAINT fk_orders_payment
+      FOREIGN KEY (payment_id) REFERENCES payments(id);
+    ```
+
+14. **RLS policies**:
     ```sql
     -- Enable RLS on all tables
     ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
@@ -1034,7 +1042,7 @@ No unplanned items found.
     );
     ```
 
-14. **Note on table creation order**: Tables must be created in dependency order to satisfy FK constraints. The order above handles this: profiles first (no deps), then categories, products, delivery_services (no cross-deps), then addresses (no deps), then payments (no deps), then orders (depends on addresses + payments), then cart_items/favorites/wishlists/wishlist_items (depend on products + users). In the SQL file, order addresses and payments BEFORE orders.
+14. **Table creation order (CRITICAL)**: The SQL file MUST create tables in FK dependency order to avoid migration failures. Correct order: `profiles → categories → products → delivery_services → addresses → payments → orders → cart_items → favorites → wishlists → wishlist_items`. The `orders` table references both `addresses(id)` and `payments(id)` via FKs, so both MUST exist before `orders` is created. The deferred FK (`ALTER TABLE orders ADD CONSTRAINT fk_orders_payment`) is added after both `orders` and `payments` exist.
 
 **Verify:**
 - `supabase db reset` runs the migration without errors
@@ -1076,7 +1084,7 @@ No unplanned items found.
    ```
    Use deterministic UUIDs (not random) so seed is truly idempotent and products can reference them.
 
-3. **~30 Products** with PH-market pricing in centavos (SEED-01, D-05). Each product has a placeholder Cloudinary URL (SEED-03). Using `https://res.cloudinary.com/demo/image/upload/placeholder-{category}-{n}.jpg` as placeholder pattern. Tags use JSONB array format `["new"]`, `["best-seller"]`, `["sale"]` or combinations.
+3. **~30 Products** with PH-market pricing in centavos (SEED-01, D-05). Each product has a placeholder Cloudinary URL (SEED-03). Using `https://res.cloudinary.com/demo/image/upload/placeholder-{category}-{n}.jpg` as placeholder pattern. Tags use JSONB array format `["new"]`, `["best-seller"]`, `["sale"]` or combinations. **All product INSERTs must use `ON CONFLICT (name) DO NOTHING`** (enabled by `idx_products_name` unique index from the migration).
 
    **Skincare** (7 products, price range ₱199–₱899 = 19900–89900 centavos):
    ```
@@ -1144,7 +1152,7 @@ No unplanned items found.
      ('20000000-0000-0000-0000-000000000001', 'Metro Manila Express', 'Same-day delivery within Metro Manila', '["Metro Manila"]', 9900, 'Same day', 4.7, true),
      ('20000000-0000-0000-0000-000000000002', 'Provincial Standard', '2-3 day delivery nationwide', '["Nationwide"]', 14900, '2-3 days', 4.5, true),
      ('20000000-0000-0000-0000-000000000003', 'Express Provincial', 'Next-day delivery to select provinces', '["Central Luzon","Calabarzon","Cebu","Davao"]', 19900, '1-2 days', 4.3, true)
-   ON CONFLICT DO NOTHING;
+   ON CONFLICT (id) DO NOTHING;
    ```
    Delivery service pricing is in centavos (9900 = ₱99, etc.)
 
@@ -1154,7 +1162,7 @@ No unplanned items found.
 
 **Pitfall Guard (P12):** Categories are seeded BEFORE products in the same transaction. Products reference `category_slug` values that already exist. The `ON CONFLICT DO NOTHING` on categories (keyed on `slug`) prevents duplicate category insertion on re-run.
 
-**Pitfall Guard (SEED-02):** All INSERT statements use `ON CONFLICT DO NOTHING`. Categories use `ON CONFLICT (slug) DO NOTHING`. Products do not have a unique constraint on name, so they could duplicate on re-run. Add a unique index on `products(name)` in the migration, or use `ON CONFLICT (name) DO NOTHING`.
+**Pitfall Guard (SEED-02):** All INSERT statements use `ON CONFLICT DO NOTHING`. Categories use `ON CONFLICT (slug) DO NOTHING`. Products use `ON CONFLICT (name) DO NOTHING` — enabled by the unique index `idx_products_name` created in the migration (01-03 T01). Delivery services use `ON CONFLICT (id) DO NOTHING`.
 
 **Pitfall Guard (SEED-03):** All product images use placeholder URLs: `https://res.cloudinary.com/demo/image/upload/mutyaglow-placeholder-{category}-{n}.jpg`. These are intentionally fake URLs that can be replaced by real Cloudinary uploads in Phase 6.
 

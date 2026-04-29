@@ -9,32 +9,46 @@ export function useAuthListener() {
     // Initialize on mount — reads session from localStorage (AUTH-02)
     initialize();
 
-    // Listen for auth state changes (signin, signout, token refresh)
+    // Listen for SUBSEQUENT auth state changes (signin, signout, token refresh).
+    // Skip the initial event since initialize() handles that.
+    let skippedInitial = false;
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN' && session) {
-        // Fetch is_admin from profiles table (AUTH-04)
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('is_admin')
-          .eq('id', session.user.id)
-          .single();
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      // Supabase fires an initial event on subscribe — skip it
+      // because initialize() already handles the initial session.
+      if (!skippedInitial) {
+        skippedInitial = true;
+        return;
+      }
 
-        useAuthStore.setState({
-          user: session.user,
-          session,
-          isAdmin: profile?.is_admin ?? false,
-          loading: false,
-          initialized: true,
-        });
-      } else if (event === 'SIGNED_OUT') {
-        useAuthStore.setState({
-          user: null,
-          session: null,
-          isAdmin: false,
-          loading: false,
-        });
+      try {
+        if (session) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('is_admin')
+            .eq('id', session.user.id)
+            .single();
+
+          useAuthStore.setState({
+            user: session.user,
+            session,
+            isAdmin: profile?.is_admin ?? false,
+            initialized: true,
+            loading: false,
+          });
+        } else {
+          useAuthStore.setState({
+            user: null,
+            session: null,
+            isAdmin: false,
+            initialized: true,
+            loading: false,
+          });
+        }
+      } catch (err) {
+        console.error('Auth listener error:', err);
+        useAuthStore.setState({ loading: false });
       }
     });
 

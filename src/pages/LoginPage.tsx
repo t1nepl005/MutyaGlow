@@ -15,8 +15,15 @@ const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { signIn, loading } = useAuthStore();
+  const { signIn, loading, user } = useAuthStore();
   const history = useHistory();
+
+  React.useEffect(() => {
+    // Redirect if already authenticated
+    if (user) {
+      history.replace('/tabs/home');
+    }
+  }, [user, history]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

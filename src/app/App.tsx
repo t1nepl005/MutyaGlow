@@ -1,5 +1,7 @@
 import React from 'react';
-import { IonApp } from '@ionic/react';
+import { IonApp, setupIonicReact } from '@ionic/react';
+
+setupIonicReact();
 import Routes from './routes';
 import { useAuthListener } from '../hooks/useAuthListener';
 
