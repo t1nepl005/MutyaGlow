@@ -12,10 +12,13 @@ import {
   IonSpinner,
   IonList,
   IonIcon,
+  useIonToast,
 } from '@ionic/react';
-import { documentTextOutline, mapOutline, heartOutline } from 'ionicons/icons';
+import { documentTextOutline, mapOutline, heartOutline, cameraOutline } from 'ionicons/icons';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { api } from '../../services/api';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { uploadAvatar } from '../../services/profiles';
 
 interface ProfileData {
   id: string;
@@ -35,6 +38,7 @@ const AccountPage: React.FC = () => {
   const [editPhone, setEditPhone] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [presentToast] = useIonToast();
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -74,6 +78,31 @@ const AccountPage: React.FC = () => {
     await signOut();
   };
 
+  const handleAvatarUpload = async () => {
+    try {
+      const photo = await Camera.getPhoto({
+        resultType: CameraResultType.Uri,
+        source: CameraSource.Prompt,
+        quality: 80,
+        width: 512,
+        height: 512,
+      });
+
+      if (!photo.webPath) return;
+
+      const response = await fetch(photo.webPath);
+      const blob = await response.blob();
+      const file = new File([blob], `avatar.${photo.format}`, { type: `image/${photo.format}` });
+
+      const { avatar_url } = await uploadAvatar(file);
+      setProfile(prev => prev ? { ...prev, avatar_url } : prev);
+      presentToast({ message: 'Avatar updated!', duration: 2000, color: 'success' });
+    } catch (error) {
+      if (error instanceof Error && error.message?.includes('cancelled')) return;
+      presentToast({ message: 'Failed to update avatar', duration: 2000, color: 'danger' });
+    }
+  };
+
   if (loading) {
     return (
       <IonPage>
@@ -85,6 +114,11 @@ const AccountPage: React.FC = () => {
       </IonPage>
     );
   }
+
+  const getInitials = (name?: string) => {
+    if (!name) return '?';
+    return name.substring(0, 2).toUpperCase();
+  };
 
   return (
     <IonPage>
@@ -101,6 +135,31 @@ const AccountPage: React.FC = () => {
       <IonContent className="ion-padding">
         <div className="max-w-lg mx-auto py-8">
           <div className="bg-surface-container-low rounded-lg p-6 mb-6">
+            
+            <div className="flex flex-col items-center mb-6">
+              <div className="relative mb-4">
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="Avatar" className="w-20 h-20 rounded-full object-cover border-2 border-[#755848]/20" />
+                ) : (
+                  <div className="w-20 h-20 rounded-full bg-[#755848]/10 text-[#755848] flex items-center justify-center text-2xl font-serif">
+                    {getInitials(profile?.display_name)}
+                  </div>
+                )}
+                <button 
+                  onClick={handleAvatarUpload}
+                  className="absolute bottom-0 right-0 bg-[#755848] text-white p-1.5 rounded-full shadow-md"
+                >
+                  <IonIcon icon={cameraOutline} className="w-4 h-4" />
+                </button>
+              </div>
+              {!editing && (
+                <div className="text-center">
+                  <h2 className="font-serif text-xl font-medium text-on-surface">{profile?.display_name || 'Set your name'}</h2>
+                  <p className="text-on-surface-variant text-sm font-sans mt-1">{profile?.email || user?.email}</p>
+                </div>
+              )}
+            </div>
+
             {editing ? (
               <div className="flex flex-col gap-5">
                 <IonItem className="login-input" lines="none">
@@ -181,28 +240,12 @@ const AccountPage: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col gap-4">
-                <div>
-                  <p className="text-xs uppercase tracking-widest text-on-surface-variant font-sans mb-1">
-                    Display Name
-                  </p>
-                  <p className="text-on-surface font-sans text-lg">
-                    {profile?.display_name || 'Not set'}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-widest text-on-surface-variant font-sans mb-1">
-                    Email
-                  </p>
-                  <p className="text-on-surface font-sans text-lg">
-                    {profile?.email || user?.email || 'Not available'}
-                  </p>
-                </div>
+              <div className="flex flex-col gap-4 mt-2 border-t border-outline-variant pt-4">
                 <div>
                   <p className="text-xs uppercase tracking-widest text-on-surface-variant font-sans mb-1">
                     Phone
                   </p>
-                  <p className="text-on-surface font-sans text-lg">
+                  <p className="text-on-surface font-sans text-base">
                     {profile?.phone || 'Not set'}
                   </p>
                 </div>
@@ -217,6 +260,7 @@ const AccountPage: React.FC = () => {
                     fontSize: '0.75rem',
                     fontWeight: 600,
                   }}
+                  className="mt-2 self-start"
                 >
                   Edit Profile
                 </IonButton>
