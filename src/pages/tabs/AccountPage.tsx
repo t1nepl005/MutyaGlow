@@ -10,7 +10,10 @@ import {
   IonItem,
   IonLabel,
   IonSpinner,
+  IonList,
+  IonIcon,
 } from '@ionic/react';
+import { documentTextOutline, mapOutline, heartOutline } from 'ionicons/icons';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { api } from '../../services/api';
 
@@ -220,6 +223,21 @@ const AccountPage: React.FC = () => {
               </div>
             )}
           </div>
+
+          <IonList className="bg-surface-container-low rounded-lg mb-6 py-2 overflow-hidden">
+            <IonItem button routerLink="/tabs/account/orders" lines="full" detail={true}>
+              <IonIcon slot="start" icon={documentTextOutline} className="text-[#755848]" />
+              <IonLabel className="font-sans text-on-surface">My Orders</IonLabel>
+            </IonItem>
+            <IonItem button routerLink="/tabs/account/addresses" lines="full" detail={true}>
+              <IonIcon slot="start" icon={mapOutline} className="text-[#755848]" />
+              <IonLabel className="font-sans text-on-surface">Delivery Addresses</IonLabel>
+            </IonItem>
+            <IonItem button routerLink="/tabs/wishlists" lines="none" detail={true}>
+              <IonIcon slot="start" icon={heartOutline} className="text-[#755848]" />
+              <IonLabel className="font-sans text-on-surface">My Wishlists</IonLabel>
+            </IonItem>
+          </IonList>
 
           <IonButton
             expand="block"

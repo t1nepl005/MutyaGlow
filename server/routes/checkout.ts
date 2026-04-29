@@ -25,58 +25,7 @@ router.get('/delivery-services', async (req, res) => {
 // Protected routes below
 router.use(authMiddleware);
 
-router.get('/addresses', async (req: Request, res: Response) => {
-  try {
-    const { data, error } = await supabase
-      .from('addresses')
-      .select('*')
-      .eq('user_id', req.user!.id)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    res.json({ data });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-router.post('/addresses', async (req: Request, res: Response) => {
-  try {
-    const { label, recipient_name, phone, street, barangay, city_municipality, province, postal_code } = req.body;
-    
-    // Check if this is their first address
-    const { count, error: countError } = await supabase
-      .from('addresses')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', req.user!.id);
-      
-    if (countError) throw countError;
-    
-    const is_default = count === 0;
-
-    const { data, error } = await supabase
-      .from('addresses')
-      .insert({
-        user_id: req.user!.id,
-        label: label || 'Home',
-        recipient_name,
-        phone,
-        street,
-        barangay,
-        city_municipality,
-        province,
-        postal_code,
-        is_default
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-    res.status(201).json({ data });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-});
+// Address routes moved to routes/addresses.ts
 
 router.post('/orders/cod', async (req: Request, res: Response) => {
   try {

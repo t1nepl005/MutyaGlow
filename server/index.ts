@@ -7,6 +7,7 @@ import favoritesRoutes from './routes/favorites.js';
 import checkoutRoutes from './routes/checkout.js';
 import webhookRoutes from './routes/webhook.js';
 import wishlistRoutes from './routes/wishlists.js';
+import addressRoutes from './routes/addresses.js';
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use('/products', productsRoutes);
 app.use('/favorites', favoritesRoutes);
 app.use('/checkout', checkoutRoutes);
 app.use('/wishlists', wishlistRoutes);
+app.use('/addresses', addressRoutes);
 
 app.listen(config.port, () => {
   console.log(`[MutyaGlow] Server running on port ${config.port} (${config.nodeEnv})`);

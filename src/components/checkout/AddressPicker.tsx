@@ -8,8 +8,7 @@ import {
   IonRadio 
 } from '@ionic/react';
 import { MapPin, Plus } from 'lucide-react';
-import type { Address } from '../../models';
-import { fetchAddresses, createAddress } from '../../services/checkout';
+import { useAddressStore } from '../../stores/useAddressStore';
 
 interface AddressPickerProps {
   selectedAddressId: string | null;
@@ -17,7 +16,7 @@ interface AddressPickerProps {
 }
 
 const AddressPicker: React.FC<AddressPickerProps> = ({ selectedAddressId, onSelect }) => {
-  const [addresses, setAddresses] = useState<Address[]>([]);
+  const { addresses, loadAddresses, addAddress, loading: storeLoading } = useAddressStore();
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [formData, setFormData] = useState({
@@ -30,31 +29,36 @@ const AddressPicker: React.FC<AddressPickerProps> = ({ selectedAddressId, onSele
     postal_code: '',
   });
 
-  const loadAddresses = async () => {
+  const initLoad = async () => {
     try {
       setLoading(true);
-      const data = await fetchAddresses();
-      setAddresses(data);
-      if (data.length > 0 && !selectedAddressId) {
-        // Select default or first
-        const def = data.find(a => a.is_default) || data[0];
-        onSelect(def.id);
-      }
+      await loadAddresses();
+      setLoading(false);
     } catch (err) {
       console.error(err);
-    } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadAddresses();
+    initLoad();
   }, []);
+
+  useEffect(() => {
+    if (!loading && addresses.length > 0 && !selectedAddressId) {
+      const def = addresses.find(a => a.is_default) || addresses[0];
+      onSelect(def.id);
+    }
+  }, [loading, addresses, selectedAddressId, onSelect]);
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const newAddr = await createAddress(formData);
+      const newAddr = await addAddress({
+        ...formData,
+        label: 'Home',
+        is_default: addresses.length === 0,
+      });
       await loadAddresses();
       onSelect(newAddr.id);
       setIsAdding(false);

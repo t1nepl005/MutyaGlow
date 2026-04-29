@@ -11,6 +11,7 @@ import CheckoutPage from '../pages/CheckoutPage';
 import OrderConfirmationPage from '../pages/OrderConfirmationPage';
 import CheckoutSuccessPage from '../pages/CheckoutSuccessPage';
 import CheckoutCancelPage from '../pages/CheckoutCancelPage';
+import AddressBookPage from '../pages/AddressBookPage';
 import WishlistsPage from '../pages/WishlistsPage';
 import WishlistDetailsPage from '../pages/WishlistDetailsPage';
 import SharedWishlistPage from '../pages/SharedWishlistPage';
@@ -21,6 +22,7 @@ const Routes: React.FC = () => (
       <Route exact path="/login" component={LoginPage} />
       <Route exact path="/register" component={RegisterPage} />
       <ProtectedRoute path="/tabs" component={TabsLayout} />
+      <ProtectedRoute exact path="/tabs/account/addresses" component={AddressBookPage} />
       <ProtectedRoute path="/product/:id" component={ProductDetailPage} />
       <ProtectedRoute exact path="/checkout" component={CheckoutPage} />
       <ProtectedRoute exact path="/order-confirmation/:id" component={OrderConfirmationPage} />

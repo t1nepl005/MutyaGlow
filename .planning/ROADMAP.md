@@ -123,12 +123,13 @@ Plans:
   4. Admin can view all orders with status filter and update order status through the pipeline
   5. Admin can view payment details (method, Xendit invoice ID, status) per order
   6. Admin can trigger product seed to populate all 30 products
-**Plans**: 2 plans
+**Plans**: 3 plans in 2 waves
 **UI hint**: yes
 
 Plans:
-- [ ] 06-01-PLAN: Admin product management (CRUD, image upload via Cloudinary, seed trigger)
-- [ ] 06-02-PLAN: Admin order management (order list with status filter, status updates, payment details)
+- [ ] 06-01: Admin infrastructure & dashboard (Express type augmentation, adminAuth middleware, AdminRoute, AdminLayout, Cloudinary service, price utilities, shared admin types and API client)
+- [ ] 06-02: Admin product management (Zod validation, product CRUD, image upload, seed trigger, AdminProductsPage, AdminProductFormPage with Camera)
+- [ ] 06-03: Admin order management (status transition validation, order listing with pagination, order details with timeline, payment display, AdminOrdersPage, AdminOrderDetailsPage)
 
 ### Phase 7: Native Features & Polish
 **Goal**: App integrates Capacitor native features and provides tactile feedback for cart actions
@@ -158,5 +159,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 3. Cart & Checkout (COD) | 3/3 | Complete | 2026-04-29 |
 | 4. Xendit Payments | 0/2 | Not started | - |
 | 5. Wishlists, Sharing & Account | 0/3 | Not started | - |
-| 6. Admin Panel | 0/2 | Not started | - |
+| 6. Admin Panel | 0/3 | Not started | - |
 | 7. Native Features & Polish | 0/3 | Not started | - |

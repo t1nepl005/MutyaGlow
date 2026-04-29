@@ -1,15 +1,6 @@
 import { api } from './api';
 import type { Address, DeliveryService, Order, Payment } from '../models';
 
-export async function fetchAddresses(): Promise<Address[]> {
-  const { data } = await api.get('/checkout/addresses');
-  return data.data;
-}
-
-export async function createAddress(addressData: Partial<Address>): Promise<Address> {
-  const { data } = await api.post('/checkout/addresses', addressData);
-  return data.data;
-}
 
 export async function fetchDeliveryServices(): Promise<DeliveryService[]> {
   const { data } = await api.get('/checkout/delivery-services');
