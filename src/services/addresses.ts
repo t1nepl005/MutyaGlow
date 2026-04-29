@@ -6,7 +6,7 @@ export async function fetchAddresses(): Promise<Address[]> {
   return data.data;
 }
 
-export async function createAddress(addressData: Omit<Address, 'id' | 'created_at'>): Promise<Address> {
+export async function createAddress(addressData: Omit<Address, 'id' | 'user_id' | 'created_at'>): Promise<Address> {
   const { data } = await api.post('/addresses', addressData);
   return data.data;
 }

@@ -2,21 +2,19 @@ import React, { useEffect } from 'react';
 import { 
   IonPage, 
   IonContent, 
-  IonSpinner, 
   useIonAlert, 
-  useIonToast,
   IonToggle,
-  IonButton,
   IonIcon
 } from '@ionic/react';
 import { useParams, useHistory } from 'react-router-dom';
-import { copyOutline, createOutline, trashOutline, arrowBack } from 'ionicons/icons';
+import { copyOutline, createOutline, trashOutline } from 'ionicons/icons';
 import { AppHeader } from '../components/AppHeader';
 import { useWishlistStore } from '../stores/useWishlistStore';
 import { ProductCard } from '../components/ProductCard';
 import { ProductSkeleton } from '../components/ProductSkeleton';
 import { useFavoritesStore } from '../stores/useFavoritesStore';
 import { useCartStore } from '../stores/useCartStore';
+import { useFeedback } from '../hooks/useFeedback';
 
 const WishlistDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -26,7 +24,7 @@ const WishlistDetailsPage: React.FC = () => {
   const addItem = useCartStore((s) => s.addItem);
   
   const [presentAlert] = useIonAlert();
-  const [presentToast] = useIonToast();
+  const { showFeedback } = useFeedback();
 
   const wishlist = wishlists.find((w) => w.id === id);
 
@@ -72,19 +70,17 @@ const WishlistDetailsPage: React.FC = () => {
     const url = `${window.location.origin}/shared-wishlist/${wishlist.share_token}`;
     navigator.clipboard.writeText(url)
       .then(() => {
-        presentToast({
+        showFeedback({
           message: 'Link copied to clipboard!',
-          duration: 2000,
-          color: 'success',
-          position: 'top'
+          haptic: 'success',
+          color: 'success'
         });
       })
       .catch(() => {
-        presentToast({
+        showFeedback({
           message: 'Failed to copy link',
-          duration: 2000,
-          color: 'danger',
-          position: 'top'
+          haptic: 'error',
+          color: 'danger'
         });
       });
   };
@@ -109,10 +105,24 @@ const WishlistDetailsPage: React.FC = () => {
 
   const handleRemoveItem = async (productId: string) => {
     await removeFromWishlist(id, productId);
-    presentToast({
+    showFeedback({
       message: 'Removed from wishlist',
-      duration: 2000,
-      position: 'bottom'
+      haptic: 'wishlistAdd'
+    });
+  };
+
+  const handleToggleFavorite = (productId: string) => {
+    const isFav = favoriteIds.includes(productId);
+    toggleFavorite(productId);
+    showFeedback({ haptic: isFav ? 'favoriteOff' : 'favoriteOn' });
+  };
+
+  const handleAddToCart = (product: any) => {
+    addItem(product);
+    showFeedback({
+      message: `${product.name} added to cart`,
+      haptic: 'cartAdd',
+      color: 'success'
     });
   };
 
@@ -199,8 +209,8 @@ const WishlistDetailsPage: React.FC = () => {
                     <ProductCard 
                       product={item.products as any} 
                       isFavorite={favoriteIds.includes(item.product_id)} 
-                      onToggleFavorite={toggleFavorite} 
-                      onAddToCart={(p) => addItem(p)} 
+                      onToggleFavorite={handleToggleFavorite} 
+                      onAddToCart={(p) => handleAddToCart(p)} 
                     />
                     <button 
                       onClick={(e) => { e.stopPropagation(); handleRemoveItem(item.product_id); }}

@@ -7,8 +7,7 @@ import {
   IonContent,
   IonButton,
   IonButtons,
-  IonBackButton,
-  useIonToast
+  IonBackButton
 } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
 import { useCartStore } from '../stores/useCartStore';
@@ -18,6 +17,7 @@ import DeliveryPicker from '../components/checkout/DeliveryPicker';
 import PaymentMethodPicker, { PaymentMethod, EWALLET_OPTIONS } from '../components/checkout/PaymentMethodPicker';
 import type { DeliveryService } from '../models';
 import { placeOrderCod, placeOrderEwallet, EWalletChannelCode } from '../services/checkout';
+import { useFeedback } from '../hooks/useFeedback';
 
 const CheckoutPage: React.FC = () => {
   const history = useHistory();
@@ -26,7 +26,7 @@ const CheckoutPage: React.FC = () => {
   const [selectedDelivery, setSelectedDelivery] = useState<DeliveryService | null>(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>('cod');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [present] = useIonToast();
+  const { showFeedback } = useFeedback();
 
   // If cart is empty, redirect back to cart
   if (items.length === 0) {
@@ -39,11 +39,11 @@ const CheckoutPage: React.FC = () => {
 
   const handlePlaceOrder = async () => {
     if (!selectedAddressId) {
-      present({ message: 'Please select a delivery address', duration: 2000, color: 'danger' });
+      showFeedback({ message: 'Please select a delivery address', haptic: 'error', color: 'danger' });
       return;
     }
     if (!selectedDelivery) {
-      present({ message: 'Please select a delivery method', duration: 2000, color: 'danger' });
+      showFeedback({ message: 'Please select a delivery method', haptic: 'error', color: 'danger' });
       return;
     }
 
@@ -56,10 +56,11 @@ const CheckoutPage: React.FC = () => {
           items: items.map(i => ({ product_id: i.product_id, quantity: i.quantity }))
         });
         clearCart();
+        showFeedback({ message: 'Order placed!', haptic: 'success', color: 'success' });
         history.replace(`/order-confirmation/${orderId}`);
         setIsSubmitting(false);
       } else {
-        const { orderId, checkoutUrl } = await placeOrderEwallet({
+        const { checkoutUrl } = await placeOrderEwallet({
           addressId: selectedAddressId,
           deliveryFee,
           items: items.map(i => ({ product_id: i.product_id, quantity: i.quantity })),
@@ -71,9 +72,9 @@ const CheckoutPage: React.FC = () => {
       }
     } catch (error: any) {
       console.error(error);
-      present({ 
+      showFeedback({ 
         message: error.response?.data?.error || error.message || 'Failed to place order. Please try again.', 
-        duration: 3000, 
+        haptic: 'error', 
         color: 'danger' 
       });
       setIsSubmitting(false);

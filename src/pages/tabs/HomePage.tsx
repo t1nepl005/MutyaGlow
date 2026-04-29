@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { IonPage, IonContent, IonSearchbar, useIonToast } from '@ionic/react';
+import { IonPage, IonContent, IonSearchbar } from '@ionic/react';
 import { useLocation } from 'react-router-dom';
 import { AppHeader } from '../../components/AppHeader';
 import { CategoryFilter } from '../../components/CategoryFilter';
@@ -11,6 +11,7 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { useRealtimeProducts } from '../../hooks/useRealtimeProducts';
 import { useCartStore } from '../../stores/useCartStore';
 import { useFavoritesStore } from '../../stores/useFavoritesStore';
+import { useFeedback } from '../../hooks/useFeedback';
 
 const HomePage: React.FC = () => {
   const location = useLocation();
@@ -27,7 +28,7 @@ const HomePage: React.FC = () => {
   
   const [loading, setLoading] = useState(true);
   const debouncedSearch = useDebounce(searchQuery, 300);
-  const [presentToast] = useIonToast();
+  const { showFeedback } = useFeedback();
   
   const { favoriteIds, toggleFavorite } = useFavoritesStore();
   const addItem = useCartStore((s) => s.addItem);
@@ -42,9 +43,9 @@ const HomePage: React.FC = () => {
       setProducts(data.data || []);
     } catch (error) {
       console.error('Error fetching products:', error);
-      presentToast({
+      showFeedback({
         message: 'Failed to load products',
-        duration: 3000,
+        haptic: 'error',
         color: 'danger'
       });
     } finally {
@@ -64,25 +65,31 @@ const HomePage: React.FC = () => {
       const { data } = await api.get(`/products/${product.id}/stock`);
       if (data.data.stock > 0) {
         addItem(product);
-        presentToast({
+        showFeedback({
           message: `${product.name} added to cart`,
-          duration: 2000,
+          haptic: 'cartAdd',
           color: 'success'
         });
       } else {
-        presentToast({
+        showFeedback({
           message: 'Insufficient stock',
-          duration: 2000,
-          color: 'danger'
+          haptic: 'warning',
+          color: 'warning'
         });
       }
     } catch (error) {
-      presentToast({
+      showFeedback({
         message: 'Failed to add to cart',
-        duration: 2000,
+        haptic: 'error',
         color: 'danger'
       });
     }
+  };
+
+  const handleToggleFavorite = (productId: string) => {
+    const isFav = favoriteIds.includes(productId);
+    toggleFavorite(productId);
+    showFeedback({ haptic: isFav ? 'favoriteOff' : 'favoriteOn' });
   };
 
   return (
@@ -113,7 +120,7 @@ const HomePage: React.FC = () => {
                   key={p.id} 
                   product={p} 
                   isFavorite={favoriteIds.includes(p.id)} 
-                  onToggleFavorite={toggleFavorite} 
+                  onToggleFavorite={handleToggleFavorite} 
                   onAddToCart={handleAddToCart} 
                 />
               ))}

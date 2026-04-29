@@ -47,7 +47,7 @@ export async function createEwalletPaymentRequest(
   const redirectAction = response.actions?.find(
     (action: any) => action.url
   );
-  const checkoutUrl: string | undefined = redirectAction?.url;
+  const checkoutUrl: string | undefined = redirectAction?.url ?? undefined;
 
   if (!checkoutUrl) {
     throw new Error('No checkout URL returned from Xendit');

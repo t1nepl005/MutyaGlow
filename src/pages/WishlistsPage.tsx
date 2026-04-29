@@ -16,7 +16,7 @@ import {
   IonItemOptions,
   IonItemOption
 } from '@ionic/react';
-import { add, listOutline, trash, heart, lockClosed, globe } from 'ionicons/icons';
+import { add, listOutline, trash, lockClosed, globe } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
 import { AppHeader } from '../components/AppHeader';
 import { useWishlistStore } from '../stores/useWishlistStore';

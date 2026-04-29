@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { ZodError } from 'zod';
 import { config } from './config.js';
 import profileRoutes from './routes/profile.js';
 import productsRoutes from './routes/products.js';
@@ -9,6 +10,11 @@ import webhookRoutes from './routes/webhook.js';
 import wishlistRoutes from './routes/wishlists.js';
 import addressRoutes from './routes/addresses.js';
 import orderRoutes from './routes/orders.js';
+import adminDashboardRoutes from './routes/adminDashboard.js';
+import adminProductsRouter from './routes/adminProducts.js';
+import adminOrdersRouter from './routes/adminOrders.js';
+import { adminAuthMiddleware } from './middleware/adminAuth.js';
+import { authMiddleware } from './middleware/auth.js';
 
 const app = express();
 
@@ -38,6 +44,20 @@ app.use('/checkout', checkoutRoutes);
 app.use('/wishlists', wishlistRoutes);
 app.use('/addresses', addressRoutes);
 app.use('/orders', orderRoutes);
+app.use('/admin/dashboard', adminDashboardRoutes);
+app.use('/admin/products', authMiddleware, adminAuthMiddleware, adminProductsRouter);
+app.use('/admin/orders', authMiddleware, adminAuthMiddleware, adminOrdersRouter);
+
+// Global error handler — MUST be registered after all routes
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (err instanceof ZodError) {
+    const messages = err.issues.map((e: any) => `${e.path.join('.')}: ${e.message}`);
+    res.status(400).json({ error: 'Validation failed', details: messages });
+    return;
+  }
+  console.error('[Server Error]', err);
+  res.status(500).json({ error: err.message || 'Internal server error' });
+});
 
 app.listen(config.port, () => {
   console.log(`[MutyaGlow] Server running on port ${config.port} (${config.nodeEnv})`);

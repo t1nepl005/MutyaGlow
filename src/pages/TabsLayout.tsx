@@ -18,6 +18,9 @@ import WishlistPage from './tabs/WishlistPage';
 import AccountPage from './tabs/AccountPage';
 import WishlistsPage from './WishlistsPage';
 import WishlistDetailsPage from './WishlistDetailsPage';
+import AddressBookPage from './AddressBookPage';
+import OrderHistoryPage from './OrderHistoryPage';
+import OrderDetailsPage from './OrderDetailsPage';
 import { useCartStore } from '../stores/useCartStore';
 
 const TabsLayout: React.FC = () => {
@@ -34,6 +37,9 @@ const TabsLayout: React.FC = () => {
           <Route exact path="/tabs/wishlists" component={WishlistsPage} />
           <Route exact path="/tabs/wishlists/:id" component={WishlistDetailsPage} />
           <Route exact path="/tabs/account" component={AccountPage} />
+          <Route exact path="/tabs/account/addresses" component={AddressBookPage} />
+          <Route exact path="/tabs/account/orders" component={OrderHistoryPage} />
+          <Route exact path="/tabs/account/orders/:id" component={OrderDetailsPage} />
           <Redirect exact from="/tabs" to="/tabs/home" />
         </IonRouterOutlet>
 

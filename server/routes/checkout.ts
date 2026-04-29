@@ -108,15 +108,11 @@ router.post('/orders/ewallet', async (req: Request, res: Response) => {
       throw orderFetchError || new Error('Failed to fetch created order');
     }
 
-    const baseUrl = config.nodeEnv === 'development' 
-      ? 'http://localhost:8100' 
-      : req.get('origin') || `https://${req.get('host')}`;
-
     const { paymentRequestId, checkoutUrl } = await createEwalletPaymentRequest(
-      orderId, 
-      order.total_amount, 
-      channelCode, 
-      baseUrl
+      orderId!,
+      order.total_amount,
+      channelCode,
+      config.frontendUrl
     );
 
     // Update payments.xendit_external_id with paymentRequestId

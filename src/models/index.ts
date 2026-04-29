@@ -49,7 +49,7 @@ export interface Order {
   subtotal: number;
   delivery_fee: number;
   total_amount: number;
-  status: 'awaiting_payment' | 'pending' | 'confirmed' | 'payment_failed' | 'shipped' | 'delivered';
+  status: 'awaiting_payment' | 'pending' | 'confirmed' | 'payment_failed' | 'shipped' | 'delivered' | 'cancelled';
   delivery_address_id: string | null;
   payment_method: string;
   payment_id: string | null;

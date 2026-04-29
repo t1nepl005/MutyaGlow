@@ -5,10 +5,11 @@ import { Product } from '../models';
 import { formatPrice } from '../utils/formatPrice';
 import { formatCount } from '../utils/formatCount';
 import { useHistory } from 'react-router-dom';
-import { IonActionSheet, useIonToast, useIonAlert } from '@ionic/react';
+import { IonActionSheet, useIonAlert } from '@ionic/react';
 import { useWishlistStore } from '../stores/useWishlistStore';
 import { useAuthStore } from '../stores/useAuthStore';
 import { BookmarkPlus } from 'lucide-react';
+import { useFeedback } from '../hooks/useFeedback';
 
 interface ProductCardProps {
   product: Product;
@@ -27,10 +28,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const history = useHistory();
   const [showActionSheet, setShowActionSheet] = React.useState(false);
-  const [presentToast] = useIonToast();
+  const { showFeedback } = useFeedback();
   const [presentAlert] = useIonAlert();
   const { wishlists, addToWishlist, createWishlist } = useWishlistStore();
-  const { isAuthenticated } = useAuthStore();
+  const { user } = useAuthStore();
 
   const handleNavigate = () => {
     history.push(`/product/${product.id}`);
@@ -69,7 +70,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               className={isFavorite ? "fill-primary text-primary" : "text-outline"} 
             />
           </button>
-          {isAuthenticated && (
+          {user && (
             <button 
               onClick={(e) => { e.stopPropagation(); setShowActionSheet(true); }}
               className="p-1.5 rounded-full bg-white/50 backdrop-blur-sm hover:bg-white/80 transition-colors shadow-sm"
@@ -111,7 +112,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             text: w.name,
             handler: () => {
               addToWishlist(w.id, product.id).then(() => {
-                presentToast({ message: `Added to ${w.name}`, duration: 2000, color: 'success' });
+                showFeedback({ message: `Added to ${w.name}`, haptic: 'wishlistAdd', color: 'success' });
               });
             }
           })),
@@ -129,7 +130,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                       if (data.name && data.name.trim()) {
                         createWishlist(data.name.trim()).then((newW) => {
                           addToWishlist(newW.id, product.id).then(() => {
-                            presentToast({ message: `Added to ${newW.name}`, duration: 2000, color: 'success' });
+                            showFeedback({ message: `Added to ${newW.name}`, haptic: 'wishlistAdd', color: 'success' });
                           });
                         });
                       }

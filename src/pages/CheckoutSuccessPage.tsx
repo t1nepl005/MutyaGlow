@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { IonPage, IonContent, IonButton, IonSpinner } from '@ionic/react';
+import { IonPage, IonContent, IonButton } from '@ionic/react';
 import { useLocation, useHistory } from 'react-router-dom';
 import { CheckCircle } from 'lucide-react';
 import { useCartStore } from '../stores/useCartStore';

@@ -3,11 +3,9 @@ import {
   IonPage,
   IonContent,
   IonSpinner,
-  IonIcon,
   IonButton,
 } from '@ionic/react';
-import { checkmarkCircle } from 'ionicons/icons';
-import AppHeader from '../components/AppHeader';
+import { AppHeader } from '../components/AppHeader';
 import { useOrderStore } from '../stores/useOrderStore';
 import { useCartStore } from '../stores/useCartStore';
 import { useParams, useHistory } from 'react-router-dom';
@@ -63,7 +61,7 @@ const OrderDetailsPage: React.FC = () => {
         name: item.product_name,
         price: item.price,
         image: item.image
-      }, item.quantity);
+      } as unknown as import('../models').Product, item.quantity);
     });
     history.push('/tabs/cart');
   };

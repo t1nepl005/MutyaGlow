@@ -12,10 +12,11 @@ import {
   IonInput,
   IonModal,
   IonToggle,
+  IonHeader,
   useIonAlert,
 } from '@ionic/react';
 import { mapOutline, addOutline, createOutline, trashOutline, star } from 'ionicons/icons';
-import AppHeader from '../components/AppHeader';
+import { AppHeader } from '../components/AppHeader';
 import { useAddressStore } from '../stores/useAddressStore';
 
 const AddressBookPage: React.FC = () => {

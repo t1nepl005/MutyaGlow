@@ -11,10 +11,12 @@ import { Plus, Minus, Trash2, ShoppingBag } from 'lucide-react';
 import { useHistory } from 'react-router-dom';
 import { useCartStore } from '../../stores/useCartStore';
 import { formatPrice } from '../../utils/formatPrice';
+import { useFeedback } from '../../hooks/useFeedback';
 
 const CartPage: React.FC = () => {
   const { items, subtotal, updateQuantity, removeItem } = useCartStore();
   const history = useHistory();
+  const { showFeedback } = useFeedback();
 
   return (
     <IonPage>
@@ -57,7 +59,10 @@ const CartPage: React.FC = () => {
                     <div className="flex justify-between items-start gap-2">
                       <h3 className="font-medium text-on-surface text-base line-clamp-2 leading-tight">{item.name}</h3>
                       <button 
-                        onClick={() => removeItem(item.product_id)}
+                        onClick={() => {
+                          removeItem(item.product_id);
+                          showFeedback({ message: 'Removed from cart', haptic: 'cartRemove', color: 'danger' });
+                        }}
                         className="text-on-surface-variant hover:text-error transition-colors p-1 flex-shrink-0"
                       >
                         <Trash2 className="w-5 h-5" />
@@ -71,14 +76,24 @@ const CartPage: React.FC = () => {
                     <div className="flex items-center gap-4 mt-auto">
                       <div className="flex items-center bg-surface-variant rounded-full p-1">
                         <button 
-                          onClick={() => updateQuantity(item.product_id, item.quantity - 1)}
+                          onClick={() => {
+                            updateQuantity(item.product_id, item.quantity - 1);
+                            if (item.quantity - 1 === 0) {
+                              showFeedback({ message: 'Removed from cart', haptic: 'cartRemove', color: 'danger' });
+                            } else {
+                              showFeedback({ haptic: 'quantityDown' });
+                            }
+                          }}
                           className="w-8 h-8 flex items-center justify-center rounded-full text-on-surface hover:bg-surface transition-colors"
                         >
                           <Minus className="w-4 h-4" />
                         </button>
                         <span className="w-8 text-center font-medium text-sm">{item.quantity}</span>
                         <button 
-                          onClick={() => updateQuantity(item.product_id, item.quantity + 1)}
+                          onClick={() => {
+                            updateQuantity(item.product_id, item.quantity + 1);
+                            showFeedback({ haptic: 'quantityUp' });
+                          }}
                           className="w-8 h-8 flex items-center justify-center rounded-full text-on-surface hover:bg-surface transition-colors"
                         >
                           <Plus className="w-4 h-4" />

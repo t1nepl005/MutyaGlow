@@ -12,13 +12,13 @@ import {
   IonSpinner,
   IonList,
   IonIcon,
-  useIonToast,
 } from '@ionic/react';
 import { documentTextOutline, mapOutline, heartOutline, cameraOutline } from 'ionicons/icons';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { api } from '../../services/api';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { uploadAvatar } from '../../services/profiles';
+import { useFeedback } from '../../hooks/useFeedback';
 
 interface ProfileData {
   id: string;
@@ -38,7 +38,7 @@ const AccountPage: React.FC = () => {
   const [editPhone, setEditPhone] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [presentToast] = useIonToast();
+  const { showFeedback } = useFeedback();
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -96,10 +96,10 @@ const AccountPage: React.FC = () => {
 
       const { avatar_url } = await uploadAvatar(file);
       setProfile(prev => prev ? { ...prev, avatar_url } : prev);
-      presentToast({ message: 'Avatar updated!', duration: 2000, color: 'success' });
+      showFeedback({ message: 'Avatar updated!', haptic: 'success', color: 'success' });
     } catch (error) {
       if (error instanceof Error && error.message?.includes('cancelled')) return;
-      presentToast({ message: 'Failed to update avatar', duration: 2000, color: 'danger' });
+      showFeedback({ message: 'Failed to update avatar', haptic: 'error', color: 'danger' });
     }
   };
 

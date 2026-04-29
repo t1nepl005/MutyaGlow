@@ -6,11 +6,9 @@ import {
   IonRefresherContent,
   IonSpinner,
   IonIcon,
-  IonItemGroup,
-  IonItemDivider,
 } from '@ionic/react';
 import { bagHandleOutline } from 'ionicons/icons';
-import AppHeader from '../components/AppHeader';
+import { AppHeader } from '../components/AppHeader';
 import { useOrderStore } from '../stores/useOrderStore';
 import { useHistory } from 'react-router-dom';
 

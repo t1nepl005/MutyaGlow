@@ -3,7 +3,6 @@ import {
   IonPage, 
   IonContent, 
   IonSpinner, 
-  useIonToast,
   IonActionSheet
 } from '@ionic/react';
 import { useParams, useHistory } from 'react-router-dom';
@@ -14,16 +13,17 @@ import { useCartStore } from '../stores/useCartStore';
 import { fetchSharedWishlist, SharedWishlist } from '../services/wishlists';
 import { ProductCard } from '../components/ProductCard';
 import { useFavoritesStore } from '../stores/useFavoritesStore';
+import { useFeedback } from '../hooks/useFeedback';
 
 const SharedWishlistPage: React.FC = () => {
   const { token } = useParams<{ token: string }>();
   const history = useHistory();
-  const { isAuthenticated } = useAuthStore();
+  const { user } = useAuthStore();
   const { wishlists, loadWishlists, addToWishlist, createWishlist } = useWishlistStore();
   const { favoriteIds, toggleFavorite } = useFavoritesStore();
   const addItem = useCartStore((s) => s.addItem);
   
-  const [presentToast] = useIonToast();
+  const { showFeedback } = useFeedback();
   const [wishlist, setWishlist] = useState<SharedWishlist | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,30 +47,30 @@ const SharedWishlistPage: React.FC = () => {
   }, [token]);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (!!user) {
       loadWishlists();
     }
-  }, [isAuthenticated]);
+  }, [user]);
 
   const handleAddToCart = (product: any) => {
-    if (!isAuthenticated) {
-      presentToast({
+    if (!user) {
+      showFeedback({
         message: 'Log in to add items to your cart',
-        duration: 2000,
-        buttons: [{ text: 'Login', handler: () => history.push('/login') }]
+        color: 'warning',
+        buttons: [{ text: 'Login', handler: () => { history.push('/login'); return true; } }]
       });
       return;
     }
     addItem(product);
-    presentToast({ message: `${product.name} added to cart`, duration: 2000, color: 'success' });
+    showFeedback({ message: `${product.name} added to cart`, haptic: 'cartAdd', color: 'success' });
   };
 
   const handleSaveToWishlist = (productId: string) => {
-    if (!isAuthenticated) {
-      presentToast({
+    if (!user) {
+      showFeedback({
         message: 'Log in to save items to your wishlist',
-        duration: 2000,
-        buttons: [{ text: 'Login', handler: () => history.push('/login') }]
+        color: 'warning',
+        buttons: [{ text: 'Login', handler: () => { history.push('/login'); return true; } }]
       });
       return;
     }
@@ -85,7 +85,7 @@ const SharedWishlistPage: React.FC = () => {
       handler: () => {
         if (selectedProductId) {
           addToWishlist(w.id, selectedProductId).then(() => {
-            presentToast({ message: `Added to ${w.name}`, duration: 2000, color: 'success' });
+            showFeedback({ message: `Added to ${w.name}`, haptic: 'wishlistAdd', color: 'success' });
           });
         }
       }
@@ -99,7 +99,7 @@ const SharedWishlistPage: React.FC = () => {
         if (name && name.trim() && selectedProductId) {
           createWishlist(name.trim()).then((newWishlist) => {
             addToWishlist(newWishlist.id, selectedProductId).then(() => {
-              presentToast({ message: `Added to ${newWishlist.name}`, duration: 2000, color: 'success' });
+              showFeedback({ message: `Added to ${newWishlist.name}`, haptic: 'wishlistAdd', color: 'success' });
             });
           });
         }
@@ -166,7 +166,11 @@ const SharedWishlistPage: React.FC = () => {
                 <ProductCard 
                   product={item.products as any} 
                   isFavorite={favoriteIds.includes(item.product_id)} 
-                  onToggleFavorite={toggleFavorite} 
+                  onToggleFavorite={(pid) => {
+                    const isFav = favoriteIds.includes(pid);
+                    toggleFavorite(pid);
+                    showFeedback({ haptic: isFav ? 'favoriteOff' : 'favoriteOn' });
+                  }} 
                   onAddToCart={(p) => handleAddToCart(p)} 
                 />
                 <button

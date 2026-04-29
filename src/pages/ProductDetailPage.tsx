@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { IonPage, IonContent, IonButton, useIonToast } from '@ionic/react';
+import { IonPage, IonContent, IonButton } from '@ionic/react';
 import { useParams } from 'react-router-dom';
 import { Heart, Minus, Plus } from 'lucide-react';
 import { api } from '../services/api';
@@ -9,13 +9,14 @@ import { formatCount } from '../utils/formatCount';
 import { AppHeader } from '../components/AppHeader';
 import { useCartStore } from '../stores/useCartStore';
 import { useFavoritesStore } from '../stores/useFavoritesStore';
+import { useFeedback } from '../hooks/useFeedback';
 
 const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
-  const [presentToast] = useIonToast();
+  const { showFeedback } = useFeedback();
 
   const { favoriteIds, toggleFavorite } = useFavoritesStore();
   const addItem = useCartStore((s) => s.addItem);
@@ -27,7 +28,7 @@ const ProductDetailPage: React.FC = () => {
         const { data } = await api.get(`/products/${id}`);
         setProduct(data.data);
       } catch (error) {
-        presentToast({ message: 'Product not found', duration: 2000, color: 'danger' });
+        showFeedback({ message: 'Product not found', haptic: 'error', color: 'danger' });
       } finally {
         setLoading(false);
       }
@@ -38,11 +39,18 @@ const ProductDetailPage: React.FC = () => {
   const handleAddToCart = () => {
     if (!product) return;
     if (product.stock < quantity) {
-      presentToast({ message: 'Insufficient stock', duration: 2000, color: 'danger' });
+      showFeedback({ message: 'Insufficient stock', haptic: 'warning', color: 'warning' });
       return;
     }
     addItem(product, quantity);
-    presentToast({ message: `Added ${quantity} to cart`, duration: 2000, color: 'success' });
+    showFeedback({ message: `Added ${quantity} to cart`, haptic: 'cartAdd', color: 'success' });
+  };
+
+  const handleToggleFavorite = () => {
+    if (!product) return;
+    const isFav = favoriteIds.includes(product.id);
+    toggleFavorite(product.id);
+    showFeedback({ haptic: isFav ? 'favoriteOff' : 'favoriteOn' });
   };
 
   if (loading) {
@@ -98,7 +106,7 @@ const ProductDetailPage: React.FC = () => {
             <div className="flex justify-between items-start mb-2">
               <span className="label-sm text-outline uppercase">{product.category}</span>
               <button 
-                onClick={() => toggleFavorite(product.id)}
+                onClick={handleToggleFavorite}
                 className="flex items-center gap-1.5 p-2 -mr-2 rounded-full hover:bg-surface-container transition-colors"
               >
                 <Heart size={24} className={isFavorite ? "fill-primary text-primary" : "text-outline"} />

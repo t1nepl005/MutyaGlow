@@ -1,5 +1,5 @@
 import { api } from './api';
-import type { Address, DeliveryService, Order, Payment } from '../models';
+import type { DeliveryService, Order, Payment } from '../models';
 
 
 export async function fetchDeliveryServices(): Promise<DeliveryService[]> {

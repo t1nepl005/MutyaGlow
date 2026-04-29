@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Wishlist, WishlistItem, Product } from '../models';
+import type { Wishlist } from '../models';
 import * as wishlistService from '../services/wishlists';
 import { WishlistWithCount, SharedWishlistItem } from '../services/wishlists';
 

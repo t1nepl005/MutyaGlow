@@ -18,7 +18,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 4: Xendit Payments** - E-wallet payment integration, webhook confirmation, signature verification
 - [ ] **Phase 5: Wishlists, Sharing & Account** - Named wishlists, shareable links, address book, order history
 - [ ] **Phase 6: Admin Panel** - Product CRUD, image upload, order management, seed trigger
-- [ ] **Phase 7: Native Features & Polish** - Camera, Geolocation, Haptics, Toast, Capacitor integration
+- [ ] **Phase 7: Haptics & Toast Feedback** - Native haptic feedback and toast notifications for all user actions
 
 ## Phase Details
 
@@ -131,21 +131,19 @@ Plans:
 - [ ] 06-02: Admin product management (Zod validation, product CRUD, image upload, seed trigger, AdminProductsPage, AdminProductFormPage with Camera)
 - [ ] 06-03: Admin order management (status transition validation, order listing with pagination, order details with timeline, payment display, AdminOrdersPage, AdminOrderDetailsPage)
 
-### Phase 7: Native Features & Polish
-**Goal**: App integrates Capacitor native features and provides tactile feedback for cart actions
+### Phase 7: Haptics & Toast Feedback
+**Goal**: All meaningful user actions produce tactile haptic feedback on native devices and consistent toast notifications via a unified `useFeedback` hook
 **Depends on**: Phase 3
-**Requirements**: NAT-01, NAT-02, NAT-03, NAT-04, CART-06
+**Requirements**: NAT-03, NAT-04, CART-06
 **Success Criteria** (what must be TRUE):
-  1. Admin can capture product photos using the device Camera plugin
-  2. App auto-detects delivery area using Geolocation plugin
-  3. Cart actions (add, remove) trigger haptic feedback
-  4. Status notifications appear as native Toast messages
-**Plans**: TBD
+  1. Cart actions (add, remove) trigger haptic feedback on native devices
+  2. Status notifications appear as native Toast on mobile, Ionic Toast on web
+  3. All `useIonToast` calls are replaced by the unified `useFeedback` hook
+  4. CartPage has toast + haptic feedback for remove and quantity changes
+**Plans**: 1 plan
 
 Plans:
-- [ ] 07-01: Camera plugin (product image capture for admin)
-- [ ] 07-02: Geolocation plugin (delivery area detection)
-- [ ] 07-03: Haptics and Toast plugins (cart feedback, status notifications)
+- [ ] 07-01: Unified haptic + toast feedback system (useHaptics, useFeedback, wire into all pages) — [PLAN](phases/07-native-features-polish/07-01-PLAN.md)
 
 ## Progress
 
@@ -160,4 +158,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 4. Xendit Payments | 0/2 | Not started | - |
 | 5. Wishlists, Sharing & Account | 0/3 | Not started | - |
 | 6. Admin Panel | 0/3 | Not started | - |
-| 7. Native Features & Polish | 0/3 | Not started | - |
+| 7. Haptics & Toast Feedback | 0/1 | Not started | - |

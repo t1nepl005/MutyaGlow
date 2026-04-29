@@ -16,8 +16,8 @@ interface AddressPickerProps {
 }
 
 const AddressPicker: React.FC<AddressPickerProps> = ({ selectedAddressId, onSelect }) => {
-  const { addresses, loadAddresses, addAddress, loading: storeLoading } = useAddressStore();
-  const [loading, setLoading] = useState(true);
+  const { addresses, loadAddresses, addAddress, loading } = useAddressStore();
+  const [initLoading, setInitLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [formData, setFormData] = useState({
     recipient_name: '',
@@ -31,12 +31,12 @@ const AddressPicker: React.FC<AddressPickerProps> = ({ selectedAddressId, onSele
 
   const initLoad = async () => {
     try {
-      setLoading(true);
+      setInitLoading(true);
       await loadAddresses();
-      setLoading(false);
+      setInitLoading(false);
     } catch (err) {
       console.error(err);
-      setLoading(false);
+      setInitLoading(false);
     }
   };
 
@@ -45,11 +45,11 @@ const AddressPicker: React.FC<AddressPickerProps> = ({ selectedAddressId, onSele
   }, []);
 
   useEffect(() => {
-    if (!loading && addresses.length > 0 && !selectedAddressId) {
+    if (!initLoading && addresses.length > 0 && !selectedAddressId) {
       const def = addresses.find(a => a.is_default) || addresses[0];
       onSelect(def.id);
     }
-  }, [loading, addresses, selectedAddressId, onSelect]);
+  }, [initLoading, addresses, selectedAddressId, onSelect]);
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +67,7 @@ const AddressPicker: React.FC<AddressPickerProps> = ({ selectedAddressId, onSele
     }
   };
 
-  if (loading) {
+  if (initLoading || loading) {
     return <div className="p-4 flex justify-center"><IonSpinner name="crescent" /></div>;
   }
 
